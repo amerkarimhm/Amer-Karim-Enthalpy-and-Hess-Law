@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-enthalpy-and-hess-law",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enthalpy and Hess's law: calorimetry, enthalpies of formation, bond energies and Hess cycles, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

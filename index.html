@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Enthalpy and Hess's Law</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.note{background:#f0f7fb;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Enthalpy and Hess's Law</h1>
+  <p>الحرارة والإنثالبي: القياس الحراري، حرارة التكوين، طاقات الروابط، ودورة هس</p>
+</header>
+<main>
+<section>
+  <h2>1) القياس الحراري</h2>
+  <div class="grid">
+    <div><label for="m1">كتلة المحلول (g)</label><input id="m1" value="100"></div>
+    <div><label for="c1">الحرارة النوعية (J/g·°C)</label><input id="c1" value="4.18"></div>
+    <div><label for="dt">التغير في الحرارة (°C)</label><input id="dt" value="10"></div>
+    <div><label for="mo">عدد المولات المتفاعلة</label><input id="mo" value="0.05"></div>
+  </div>
+  <p class="hint">q = m c ΔT، والإنثالبي لكل مول = −q ÷ (1000 × عدد المولات) لو الحرارة ارتفعت.</p>
+  <p style="margin-top:12px"><button onclick="runCal()">احسب</button></p>
+  <div id="cout"></div>
+</section>
+
+<section>
+  <h2>2) هس من حرارة التكوين</h2>
+  <div class="grid">
+    <div><label for="prod">النواتج: ΔHf,المعامل</label><input id="prod" value="-393.5,1; -285.8,2"></div>
+    <div><label for="react">المتفاعلات: ΔHf,المعامل</label><input id="react" value="-74.8,1; 0,2"></div>
+  </div>
+  <p class="hint">ΔH = مجموع (ΔHf × المعامل) للنواتج − مجموعها للمتفاعلات. افصل بين كل واحدة بـ ;</p>
+  <p style="margin-top:12px"><button onclick="runHess()">احسب</button></p>
+  <div id="hout"></div>
+</section>
+
+<section>
+  <h2>3) طاقات الروابط</h2>
+  <div class="grid">
+    <div><label for="brk">روابط مكسورة: طاقة,عدد</label><input id="brk" value="436,1; 243,1"></div>
+    <div><label for="mk">روابط متكوّنة: طاقة,عدد</label><input id="mk" value="431,2"></div>
+  </div>
+  <p class="hint">ΔH = مجموع طاقات الروابط المكسورة − مجموع طاقات الروابط المتكوّنة.</p>
+  <p style="margin-top:12px"><button onclick="runBonds()">احسب</button></p>
+  <div id="bout"></div>
+</section>
+
+<section>
+  <h2>4) دورة هس من خطوات</h2>
+  <div class="grid">
+    <div><label for="steps">الخطوات: ΔH,المعامل</label><input id="steps" value="-890.3,1; 283,-1"></div>
+  </div>
+  <p class="hint">الخطوة المعكوسة معاملها −1، والخطوة المضروبة في 2 معاملها 2.</p>
+  <p style="margin-top:12px"><button onclick="runSteps()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+<footer>Amer Karim · الإنثالبي وقانون هس · الوحدة kJ/mol</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 3 : d }); }
+function v(id) { return document.getElementById(id).value; }
+
+function pairs(text, keyA, keyB) {
+  var parts = String(text).split(';');
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i].trim();
+    if (!p) continue;
+    var bits = p.split(',');
+    if (bits.length !== 2) throw new Error('اكتب كل واحدة في الشكل ' + keyA + ',' + keyB + ' ومفصولة بـ ;');
+    var o = {};
+    o[keyA] = Number(bits[0]);
+    o[keyB] = Number(bits[1]);
+    out.push(o);
+  }
+  if (!out.length) throw new Error('مفيش ولا قيمة');
+  return out;
+}
+
+function runCal() {
+  try {
+    var r = Enthalpy.calorimetry(v('m1'), v('c1'), v('dt'), v('mo'));
+    show('cout', [row('كمية الحرارة q (J)', num(r.heatJ)), row('الإنثالبي لكل مول (kJ/mol)', num(r.deltaHkJ))]);
+    document.getElementById('cout').innerHTML += '<div class="note">' + Enthalpy.describe(r.deltaHkJ) + '</div>';
+  } catch (e) { fail('cout', e); }
+}
+
+function runHess() {
+  try {
+    var d = Enthalpy.hessFromFormation(pairs(v('prod'), 'deltaH', 'n'), pairs(v('react'), 'deltaH', 'n'));
+    show('hout', [row('ΔH (kJ/mol)', num(d))]);
+    document.getElementById('hout').innerHTML += '<div class="note">' + Enthalpy.describe(d) + '</div>';
+  } catch (e) { fail('hout', e); }
+}
+
+function runBonds() {
+  try {
+    var d = Enthalpy.bondEnthalpy(pairs(v('brk'), 'energy', 'n'), pairs(v('mk'), 'energy', 'n'));
+    show('bout', [row('ΔH (kJ/mol)', num(d))]);
+    document.getElementById('bout').innerHTML += '<div class="note">' + Enthalpy.describe(d) + '</div>';
+  } catch (e) { fail('bout', e); }
+}
+
+function runSteps() {
+  try {
+    var d = Enthalpy.combineSteps(pairs(v('steps'), 'deltaH', 'factor'));
+    show('sout', [row('ΔH للدورة (kJ/mol)', num(d))]);
+    document.getElementById('sout').innerHTML += '<div class="note">' + Enthalpy.describe(d) + '</div>';
+  } catch (e) { fail('sout', e); }
+}
+</script>
+</html>
